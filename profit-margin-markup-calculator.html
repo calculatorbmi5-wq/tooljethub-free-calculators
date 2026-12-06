@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profit Margin vs. Markup Calculator — Free, Works Offline</title>
+<meta name="description" content="Free profit margin vs markup calculator: gross margin %, markup %, price multiplier, monthly profit and break-even ROAS. Runs entirely in your browser — no sign-up, no upload, works offline.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.55;padding:16px}
+.card{max-width:680px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:#475569;margin:0 0 8px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=number]{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+input[type=number]:focus{outline:2px solid #2563eb;outline-offset:1px;border-color:#2563eb}
+.hint{font-size:12.5px;color:#64748b;margin-top:4px}
+.results{margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px}
+.hero{font-size:14px;color:#1e40af;font-weight:600}
+.hero b{font-size:30px;color:#1d4ed8;display:block;line-height:1.2}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+td{padding:7px 0;border-top:1px solid #dbeafe}
+td:last-child{text-align:right;font-weight:600}
+.ref{margin-top:16px;font-size:14px}
+.ref table td{border-top:1px solid #e2e8f0}
+.ref table td:first-child{font-weight:600}
+.btn{display:inline-block;margin:14px 8px 0 0;padding:10px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;font-size:14px;color:#0f172a}
+.btn-primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.how{margin-top:24px}
+.how h2{font-size:18px;margin-bottom:8px}
+.formula{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto;white-space:pre-wrap}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569;text-align:center}
+a{color:#2563eb}
+@media (max-width:520px){.card{padding:16px}h1{font-size:21px}.hero b{font-size:26px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Profit Margin vs. Markup Calculator</h1>
+  <p class="sub">Margin and markup look similar but measure different things — mixing them up is one of the most expensive pricing mistakes. Enter a cost and a selling price to see both, plus the price you need for any target margin. Everything runs in this file — no sign-up, no upload, works offline.</p>
+
+  <label for="in-cost">Item / landed cost</label>
+  <input type="number" id="in-cost" min="0" step="any" value="40">
+  <p class="hint">What one unit costs you, including shipping it in.</p>
+
+  <label for="in-price">Selling / retail price</label>
+  <input type="number" id="in-price" min="0" step="any" value="65">
+
+  <label for="in-units">Monthly units sold</label>
+  <input type="number" id="in-units" min="0" step="any" value="400">
+
+  <label for="in-target">Target gross margin (%)</label>
+  <input type="number" id="in-target" min="0" max="99" step="any" value="40">
+  <p class="hint">Used to work out the selling price that truly hits this margin.</p>
+
+  <div class="results">
+    <div class="hero">Gross profit margin<b id="out-margin">—</b></div>
+    <table>
+      <tr><td>Gross profit / unit</td><td id="out-profit">—</td></tr>
+      <tr><td>Markup percentage</td><td id="out-markup">—</td></tr>
+      <tr><td>Price multiplier</td><td id="out-mult">—</td></tr>
+      <tr><td>Monthly gross profit</td><td id="out-monthly">—</td></tr>
+      <tr><td>Break-even ROAS</td><td id="out-beroas">—</td></tr>
+      <tr><td>Price needed for target margin</td><td id="out-targetprice">—</td></tr>
+      <tr><td>Markup needed for target margin</td><td id="out-targetmarkup">—</td></tr>
+    </table>
+    <div class="ref">
+      <strong>Markup → margin, at a glance</strong>
+      <table>
+        <tr><td>25% markup</td><td>20.00% margin</td></tr>
+        <tr><td>50% markup</td><td>33.33% margin</td></tr>
+        <tr><td>100% markup (keystone)</td><td>50.00% margin</td></tr>
+        <tr><td>150% markup</td><td>60.00% margin</td></tr>
+        <tr><td>200% markup</td><td>66.67% margin</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" id="btn-example" type="button">Load worked example</button>
+  <button class="btn" id="btn-clear" type="button">Clear</button>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <p><strong>Margin</strong> is profit as a share of the selling price: it tells you what fraction of each sale you keep. <strong>Markup</strong> is profit as a share of the cost: it tells you how much you added on top of what you paid. For the same dollars of profit, markup is always the bigger percentage — a 100% markup (doubling your cost) is only a 50% margin. The classic mistake is pricing with markup maths when you meant margin: to hit a 40% margin on a $40 item you must charge $66.67, not $56.00 ($40 × 1.40 is a 40% markup, which leaves only 28.57% margin).</p>
+    <div class="formula">Gross profit = Selling price − Cost
+Margin % = Gross profit ÷ Selling price × 100
+Markup % = Gross profit ÷ Cost × 100
+Multiplier = Selling price ÷ Cost
+Margin from markup = Markup ÷ (1 + Markup)
+Price for target margin = Cost ÷ (1 − Target margin)
+Break-even ROAS = 1 ÷ Margin</div>
+    <p><strong>Worked example:</strong> $40.00 cost, $65.00 price, 400 units a month → $25.00 profit per unit, 38.46% margin, 62.50% markup (1.63x multiplier), $10,000 monthly gross profit, break-even ROAS 2.60x. A true 40% margin on the same $40 cost needs a $66.67 price (66.67% markup).</p>
+  </section>
+
+  <footer>More free calculators at <a href="https://tooljethub.com">tooljethub.com</a></footer>
+</main>
+<script>
+/* Pure calculation — no DOM access, so it can be tested on its own. */
+function calcMargin(cost, price, units, targetPct) {
+  cost = Math.max(0, +cost || 0);
+  price = Math.max(0, +price || 0);
+  units = Math.max(0, +units || 0);
+  targetPct = Math.max(0, Math.min(99.99, +targetPct || 0));
+  var profit = price - cost;
+  var margin = price > 0 ? (profit / price) * 100 : null;
+  var markup = cost > 0 ? (profit / cost) * 100 : null;
+  var mult = cost > 0 ? price / cost : null;
+  var monthly = profit * units;
+  var beRoas = (margin !== null && margin > 0) ? 100 / margin : null;
+  var targetPrice = cost / (1 - targetPct / 100);
+  var targetMarkup = cost > 0 ? ((targetPrice - cost) / cost) * 100 : null;
+  return { profit: profit, margin: margin, markup: markup, mult: mult,
+    monthly: monthly, beRoas: beRoas, targetPrice: targetPrice, targetMarkup: targetMarkup };
+}
+function money(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtPct(n) { return (n === null || !isFinite(n)) ? '—' : n.toFixed(2) + '%'; }
+function fmtX(n) { return (n === null || !isFinite(n)) ? '—' : n.toFixed(2) + 'x'; }
+
+function boot() {
+  function $(id) { return document.getElementById(id); }
+  function num(id) { var n = parseFloat($(id).value); return isFinite(n) ? n : 0; }
+  function render() {
+    var r = calcMargin(num('in-cost'), num('in-price'), num('in-units'), num('in-target'));
+    $('out-margin').textContent = fmtPct(r.margin);
+    $('out-profit').textContent = money(r.profit);
+    $('out-markup').textContent = fmtPct(r.markup);
+    $('out-mult').textContent = fmtX(r.mult);
+    $('out-monthly').textContent = money(r.monthly);
+    $('out-beroas').textContent = fmtX(r.beRoas);
+    $('out-targetprice').textContent = money(r.targetPrice);
+    $('out-targetmarkup').textContent = fmtPct(r.targetMarkup);
+  }
+  ['in-cost', 'in-price', 'in-units', 'in-target'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+  });
+  $('btn-example').addEventListener('click', function () {
+    $('in-cost').value = 40; $('in-price').value = 65; $('in-units').value = 400; $('in-target').value = 40; render();
+  });
+  $('btn-clear').addEventListener('click', function () {
+    ['in-cost', 'in-price', 'in-units', 'in-target'].forEach(function (id) { $(id).value = 0; });
+    render();
+  });
+  render();
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+}
+</script>
+</body>
+</html>

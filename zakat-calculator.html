@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zakat Calculator — Free, Works Offline</title>
+<meta name="description" content="Free Zakat calculator: annual 2.5% Zakat on cash, gold, silver and business assets, checked against the nisab. Runs entirely in your browser — no sign-up, no upload, works offline.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.55;padding:16px}
+.card{max-width:680px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:#475569;margin:0 0 8px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=number]{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+input[type=number]:focus{outline:2px solid #2563eb;outline-offset:1px;border-color:#2563eb}
+.hint{font-size:12.5px;color:#64748b;margin-top:4px}
+.warn{font-size:13px;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:10px 12px;margin-top:14px}
+.radio-row{display:flex;gap:8px;margin-top:8px}
+.radio-row label{margin:0;font-weight:600;font-size:14px}
+.radio-row button{flex:1;padding:9px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;font-size:14px;color:#0f172a}
+.radio-row button.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.results{margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px}
+.hero{font-size:14px;color:#1e40af;font-weight:600}
+.hero b{font-size:30px;color:#1d4ed8;display:block;line-height:1.2}
+.hero .status{font-size:15px;color:#1e40af}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+td{padding:7px 0;border-top:1px solid #dbeafe}
+td:last-child{text-align:right;font-weight:600}
+.btn{display:inline-block;margin:14px 8px 0 0;padding:10px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;font-size:14px;color:#0f172a}
+.btn-primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.how{margin-top:24px}
+.how h2{font-size:18px;margin-bottom:8px}
+.formula{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto;white-space:pre-wrap}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569;text-align:center}
+a{color:#2563eb}
+@media (max-width:520px){.card{padding:16px}h1{font-size:21px}.hero b{font-size:26px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Zakat Calculator</h1>
+  <p class="sub">Annual 2.5% Zakat on cash, gold, silver and business assets, checked against the nisab. Amounts are in your own currency — the example uses rupees. Everything runs in this file — no sign-up, no upload, works offline.</p>
+
+  <p class="warn"><strong>Important:</strong> gold and silver prices change daily. The prices below are <strong>example rates only</strong> — always enter today&rsquo;s rate from your local market before you pay. This calculator gives general guidance, not a religious ruling: Zakat rules vary by school and circumstance, so ask a qualified scholar for a binding ruling.</p>
+
+  <label for="in-cash">Cash in hand</label>
+  <input type="number" id="in-cash" min="0" step="any" value="500000">
+
+  <label for="in-bank">Bank savings</label>
+  <input type="number" id="in-bank" min="0" step="any" value="1000000">
+
+  <label for="in-goldg">Gold owned (grams)</label>
+  <input type="number" id="in-goldg" min="0" step="any" value="25">
+
+  <label for="in-goldp">Gold price per gram (today&rsquo;s rate — example only)</label>
+  <input type="number" id="in-goldp" min="0" step="any" value="32500">
+
+  <label for="in-silg">Silver owned (grams)</label>
+  <input type="number" id="in-silg" min="0" step="any" value="250">
+
+  <label for="in-silp">Silver price per gram (today&rsquo;s rate — example only)</label>
+  <input type="number" id="in-silp" min="0" step="any" value="3500">
+
+  <label for="in-inv">Investments &amp; shares</label>
+  <input type="number" id="in-inv" min="0" step="any" value="250000">
+
+  <label for="in-biz">Business stock</label>
+  <input type="number" id="in-biz" min="0" step="any" value="100000">
+
+  <label for="in-recv">Money owed to you</label>
+  <input type="number" id="in-recv" min="0" step="any" value="50000">
+
+  <label for="in-debts">Debts due now</label>
+  <input type="number" id="in-debts" min="0" step="any" value="100000">
+  <p class="hint">Only debts due now are deducted. Long-term debts are a scholarly difference of opinion — many scholars allow deducting only the amount due within the year.</p>
+
+  <label>Nisab standard</label>
+  <div class="radio-row">
+    <button type="button" id="btn-silver" class="active">Silver (Recommended)</button>
+    <button type="button" id="btn-gold">Gold</button>
+  </div>
+  <p class="hint">Silver nisab is lower, so more people qualify — that is why it is the recommended standard.</p>
+
+  <div class="results">
+    <div class="hero">Your Zakat due (2.5%)<b id="out-zakat">—</b><span class="status" id="out-status"></span></div>
+    <table>
+      <tr><td>Gold value</td><td id="out-goldval">—</td></tr>
+      <tr><td>Silver value</td><td id="out-silval">—</td></tr>
+      <tr><td>Gross zakatable assets</td><td id="out-gross">—</td></tr>
+      <tr><td>Net zakatable wealth</td><td id="out-wealth">—</td></tr>
+      <tr><td>Silver nisab (612.36 g)</td><td id="out-snisab">—</td></tr>
+      <tr><td>Gold nisab (87.48 g)</td><td id="out-gnisab">—</td></tr>
+      <tr><td>Nisab used</td><td id="out-used">—</td></tr>
+    </table>
+  </div>
+
+  <button class="btn btn-primary" id="btn-example" type="button">Load worked example</button>
+  <button class="btn" id="btn-clear" type="button">Clear</button>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <p>Zakat is 2.5% of your zakatable wealth — cash, bank savings, gold, silver, investments, business stock and money owed to you, minus debts due now — but only if that wealth reaches the <strong>nisab</strong>, the minimum threshold, and has been held for one full lunar year (hawl, about 354 days). The nisab is fixed in weight, not money: 87.48 grams of gold or 612.36 grams of silver. You multiply the weight by today&rsquo;s price per gram to get the nisab in your currency. Because silver is cheaper than gold, the silver nisab is much lower — using it means Zakat reaches more people in need, which is why most scholars recommend it.</p>
+    <div class="formula">Net wealth = Cash + Bank + (Gold g × Gold price) + (Silver g × Silver price)
+             + Investments + Business stock + Receivables − Debts
+Gold nisab = 87.48 g × Gold price per gram
+Silver nisab = 612.36 g × Silver price per gram
+If Net wealth ≥ Nisab: Zakat due = Net wealth × 2.5% (wealth ÷ 40)
+If Net wealth &lt; Nisab: no Zakat due this year</div>
+    <p><strong>Worked example:</strong> cash Rs 500,000, bank Rs 1,000,000, gold 25 g × Rs 32,500 = Rs 812,500, silver 250 g × Rs 3,500 = Rs 875,000, investments Rs 250,000, business stock Rs 100,000, money owed Rs 50,000 → gross Rs 3,587,500; less debts Rs 100,000 → net wealth Rs 3,487,500. Silver nisab 612.36 g × Rs 3,500 = Rs 2,143,260; gold nisab 87.48 g × Rs 32,500 = Rs 2,843,100. Net wealth is above both thresholds, so Zakat due = 2.5% × Rs 3,487,500 = <strong>Rs 87,187.50</strong>.</p>
+  </section>
+
+  <footer>More free calculators at <a href="https://tooljethub.com">tooljethub.com</a></footer>
+</main>
+<script>
+/* Pure calculation — no DOM access, so it can be tested on its own. */
+var GOLD_NISAB_G = 87.48, SILVER_NISAB_G = 612.36, ZAKAT_RATE = 0.025;
+function calcZakat(o) {
+  function n(v) { var x = +v || 0; return x < 0 ? 0 : x; }
+  var cash = n(o.cash), bank = n(o.bank), goldG = n(o.goldG), goldP = n(o.goldP);
+  var silG = n(o.silG), silP = n(o.silP), inv = n(o.inv), biz = n(o.biz);
+  var recv = n(o.recv), debts = n(o.debts);
+  var std = (o.std === 'gold') ? 'gold' : 'silver';
+  var goldVal = goldG * goldP, silVal = silG * silP;
+  var gross = cash + bank + goldVal + silVal + inv + biz + recv;
+  var wealth = gross - debts;
+  var goldNisab = goldP > 0 ? GOLD_NISAB_G * goldP : null;
+  var silNisab = silP > 0 ? SILVER_NISAB_G * silP : null;
+  var usedNisab = std === 'gold' ? goldNisab : silNisab;
+  var zakat = null, status = '';
+  if (usedNisab === null) {
+    status = 'Enter today\u2019s ' + std + ' price per gram to check the nisab.';
+  } else if (wealth <= 0) {
+    zakat = 0; status = 'No zakatable wealth — no Zakat is due.';
+  } else if (wealth >= usedNisab) {
+    zakat = wealth * ZAKAT_RATE; status = 'Zakat due — above the ' + std + ' nisab.';
+  } else {
+    zakat = 0; status = 'Below the ' + std + ' nisab — no Zakat due this year.';
+  }
+  return { goldVal: goldVal, silVal: silVal, gross: gross, wealth: wealth,
+    goldNisab: goldNisab, silNisab: silNisab, usedNisab: usedNisab,
+    usedLabel: std, zakat: zakat, status: status };
+}
+function money(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  return 'Rs ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function boot() {
+  function $(id) { return document.getElementById(id); }
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+  var std = 'silver';
+  function render() {
+    var r = calcZakat({ cash: num('in-cash'), bank: num('in-bank'), goldG: num('in-goldg'),
+      goldP: num('in-goldp'), silG: num('in-silg'), silP: num('in-silp'), inv: num('in-inv'),
+      biz: num('in-biz'), recv: num('in-recv'), debts: num('in-debts'), std: std });
+    $('out-zakat').textContent = money(r.zakat);
+    $('out-status').textContent = r.status ? ' — ' + r.status : '';
+    $('out-goldval').textContent = money(r.goldVal);
+    $('out-silval').textContent = money(r.silVal);
+    $('out-gross').textContent = money(r.gross);
+    $('out-wealth').textContent = money(r.wealth);
+    $('out-snisab').textContent = money(r.silNisab);
+    $('out-gnisab').textContent = money(r.goldNisab);
+    $('out-used').textContent = (r.usedNisab === null ? '—' : money(r.usedNisab)) + ' (' + r.usedLabel + ')';
+  }
+  ['in-cash', 'in-bank', 'in-goldg', 'in-goldp', 'in-silg', 'in-silp',
+   'in-inv', 'in-biz', 'in-recv', 'in-debts'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+  });
+  $('btn-silver').addEventListener('click', function () {
+    std = 'silver';
+    $('btn-silver').classList.add('active'); $('btn-gold').classList.remove('active'); render();
+  });
+  $('btn-gold').addEventListener('click', function () {
+    std = 'gold';
+    $('btn-gold').classList.add('active'); $('btn-silver').classList.remove('active'); render();
+  });
+  $('btn-example').addEventListener('click', function () {
+    $('in-cash').value = 500000; $('in-bank').value = 1000000; $('in-goldg').value = 25;
+    $('in-goldp').value = 32500; $('in-silg').value = 250; $('in-silp').value = 3500;
+    $('in-inv').value = 250000; $('in-biz').value = 100000; $('in-recv').value = 50000;
+    $('in-debts').value = 100000; std = 'silver';
+    $('btn-silver').classList.add('active'); $('btn-gold').classList.remove('active'); render();
+  });
+  $('btn-clear').addEventListener('click', function () {
+    ['in-cash', 'in-bank', 'in-goldg', 'in-goldp', 'in-silg', 'in-silp',
+     'in-inv', 'in-biz', 'in-recv', 'in-debts'].forEach(function (id) { $(id).value = 0; });
+    render();
+  });
+  render();
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+}
+</script>
+</body>
+</html>

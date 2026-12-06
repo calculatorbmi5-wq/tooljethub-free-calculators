@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROAS &amp; Break-Even Calculator — Free, Works Offline</title>
+<meta name="description" content="Free ROAS calculator: return on ad spend, break-even ROAS, net profit, ACOS and true ROI. Runs entirely in your browser — no sign-up, no upload, works offline.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.55;padding:16px}
+.card{max-width:680px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:#475569;margin:0 0 8px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=number]{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+input[type=number]:focus{outline:2px solid #2563eb;outline-offset:1px;border-color:#2563eb}
+.hint{font-size:12.5px;color:#64748b;margin-top:4px}
+.results{margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px}
+.hero{font-size:14px;color:#1e40af;font-weight:600}
+.hero b{font-size:30px;color:#1d4ed8;display:block;line-height:1.2}
+.hero .verdict{font-size:15px;color:#1e40af}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+td{padding:7px 0;border-top:1px solid #dbeafe}
+td:last-child{text-align:right;font-weight:600}
+.btn{display:inline-block;margin:14px 8px 0 0;padding:10px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;font-size:14px;color:#0f172a}
+.btn-primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.how{margin-top:24px}
+.how h2{font-size:18px;margin-bottom:8px}
+.formula{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto;white-space:pre-wrap}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569;text-align:center}
+a{color:#2563eb}
+@media (max-width:520px){.card{padding:16px}h1{font-size:21px}.hero b{font-size:26px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>ROAS &amp; Break-Even Calculator</h1>
+  <p class="sub">See whether your ads make money, what ROAS you must hit to break even, and what is left after product and ad costs. Everything runs in this file — no sign-up, no upload, works offline.</p>
+
+  <label for="in-spend">Ad spend</label>
+  <input type="number" id="in-spend" min="0" step="any" value="2500">
+  <p class="hint">Total amount spent on ads in the period.</p>
+
+  <label for="in-revenue">Ad revenue</label>
+  <input type="number" id="in-revenue" min="0" step="any" value="9500">
+  <p class="hint">Revenue attributed to those ads.</p>
+
+  <label for="in-margin">Profit margin (%)</label>
+  <input type="number" id="in-margin" min="0" max="100" step="any" value="40">
+  <p class="hint">Gross margin on the revenue — the share left after the cost of the product itself, before ad spend.</p>
+
+  <label for="in-fee">Payment / gateway fee (%) — optional</label>
+  <input type="number" id="in-fee" min="0" step="any" value="0">
+
+  <label for="in-agency">Agency / creative cost — optional</label>
+  <input type="number" id="in-agency" min="0" step="any" value="0">
+
+  <div class="results">
+    <div class="hero">Your ROAS<b id="out-roas">—</b><span class="verdict" id="out-verdict"></span></div>
+    <table>
+      <tr><td>Break-even ROAS</td><td id="out-be">—</td></tr>
+      <tr><td>Product cost (COGS)</td><td id="out-cogs">—</td></tr>
+      <tr><td>Gross profit</td><td id="out-gross">—</td></tr>
+      <tr><td>Net profit after all costs</td><td id="out-net">—</td></tr>
+      <tr><td>ACOS (ad cost of sales)</td><td id="out-acos">—</td></tr>
+      <tr><td>True net ROI</td><td id="out-roi">—</td></tr>
+      <tr><td>Minimum revenue to break even</td><td id="out-minrev">—</td></tr>
+    </table>
+  </div>
+
+  <button class="btn btn-primary" id="btn-example" type="button">Load worked example</button>
+  <button class="btn" id="btn-clear" type="button">Clear</button>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <p>ROAS (return on ad spend) is revenue divided by ad spend. A ROAS of 3.80x means every $1 of ads brought back $3.80 of revenue. But revenue is not profit: the product itself costs money. The break-even ROAS is the return you need just to cover the product cost — it depends only on your margin. If your ROAS is above break-even, the campaign can be profitable; below it, you lose money on every sale even before fees.</p>
+    <div class="formula">ROAS = Revenue ÷ Ad spend
+Break-even ROAS = 1 ÷ Margin
+Product cost = Revenue × (1 − Margin)
+Net profit = Revenue − Product cost − Ad spend − Fees − Agency cost
+ACOS = Ad spend ÷ Revenue
+Minimum break-even revenue = Ad spend ÷ Margin</div>
+    <p><strong>Worked example:</strong> $2,500 ad spend, $9,500 revenue, 40% margin → ROAS 3.80x, break-even ROAS 2.50x, product cost $5,700, net profit $1,300, ACOS 26.3%, true net ROI 52.0%, minimum break-even revenue $6,250.</p>
+  </section>
+
+  <footer>More free calculators at <a href="https://tooljethub.com">tooljethub.com</a></footer>
+</main>
+<script>
+/* Pure calculation — no DOM access, so it can be tested on its own. */
+function calcROAS(spend, revenue, marginPct, feePct, agencyCost) {
+  spend = Math.max(0, +spend || 0);
+  revenue = Math.max(0, +revenue || 0);
+  marginPct = Math.max(0, Math.min(100, +marginPct || 0));
+  feePct = Math.max(0, +feePct || 0);
+  agencyCost = Math.max(0, +agencyCost || 0);
+  var margin = marginPct / 100;
+  var roas = spend > 0 ? revenue / spend : null;
+  var beRoas = margin > 0 ? 1 / margin : null;
+  var cogs = revenue * (1 - margin);
+  var gross = revenue - cogs;
+  var fees = revenue * (feePct / 100);
+  var net = gross - spend - fees - agencyCost;
+  var acos = revenue > 0 ? (spend / revenue) * 100 : null;
+  var roi = spend > 0 ? (net / spend) * 100 : null;
+  var minRev = margin > 0 ? spend / margin : null;
+  var verdict = null;
+  if (roas !== null && beRoas !== null) {
+    verdict = roas >= beRoas ? 'Profitable — above break-even' :
+      (roas >= 1 ? 'Covers ad spend, but below break-even' : 'Losing money on every sale');
+  } else if (roas !== null) {
+    verdict = roas >= 1 ? 'Revenue covers ad spend' : 'Losing money on every sale';
+  }
+  return { roas: roas, beRoas: beRoas, cogs: cogs, gross: gross, fees: fees,
+    net: net, acos: acos, roi: roi, minRev: minRev, verdict: verdict };
+}
+function money(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtX(n) { return (n === null || !isFinite(n)) ? '—' : n.toFixed(2) + 'x'; }
+function fmtPct(n) { return (n === null || !isFinite(n)) ? '—' : n.toFixed(1) + '%'; }
+
+function boot() {
+  function $(id) { return document.getElementById(id); }
+  function num(id) { var n = parseFloat($(id).value); return isFinite(n) ? n : 0; }
+  function render() {
+    var r = calcROAS(num('in-spend'), num('in-revenue'), num('in-margin'), num('in-fee'), num('in-agency'));
+    $('out-roas').textContent = fmtX(r.roas);
+    $('out-verdict').textContent = r.verdict ? ' — ' + r.verdict : '';
+    $('out-be').textContent = fmtX(r.beRoas);
+    $('out-cogs').textContent = money(r.cogs);
+    $('out-gross').textContent = money(r.gross);
+    $('out-net').textContent = money(r.net);
+    $('out-acos').textContent = fmtPct(r.acos);
+    $('out-roi').textContent = fmtPct(r.roi);
+    $('out-minrev').textContent = money(r.minRev);
+  }
+  ['in-spend', 'in-revenue', 'in-margin', 'in-fee', 'in-agency'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+  });
+  $('btn-example').addEventListener('click', function () {
+    $('in-spend').value = 2500; $('in-revenue').value = 9500; $('in-margin').value = 40;
+    $('in-fee').value = 0; $('in-agency').value = 0; render();
+  });
+  $('btn-clear').addEventListener('click', function () {
+    ['in-spend', 'in-revenue', 'in-margin', 'in-fee', 'in-agency'].forEach(function (id) { $(id).value = 0; });
+    render();
+  });
+  render();
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+}
+</script>
+</body>
+</html>

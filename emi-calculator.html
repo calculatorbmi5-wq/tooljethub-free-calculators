@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMI Calculator — Free, Works Offline</title>
+<meta name="description" content="Free EMI calculator: monthly loan installment, total interest and full amortization schedule. Runs entirely in your browser — no sign-up, no upload, works offline.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.55;padding:16px}
+.card{max-width:680px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:#475569;margin:0 0 8px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=number]{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+input[type=number]:focus{outline:2px solid #2563eb;outline-offset:1px;border-color:#2563eb}
+.hint{font-size:12.5px;color:#64748b;margin-top:4px}
+.results{margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px}
+.hero{font-size:14px;color:#1e40af;font-weight:600}
+.hero b{font-size:30px;color:#1d4ed8;display:block;line-height:1.2}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+td{padding:7px 0;border-top:1px solid #dbeafe}
+td:last-child{text-align:right;font-weight:600}
+.sched{margin-top:16px;max-height:320px;overflow:auto}
+.sched table{font-size:13.5px}
+.sched th{text-align:right;padding:6px 0;border-bottom:2px solid #bfdbfe;color:#1e40af}
+.sched th:first-child,.sched td:first-child{text-align:left}
+.sched td{border-top:1px solid #dbeafe}
+.btn{display:inline-block;margin:14px 8px 0 0;padding:10px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;font-size:14px;color:#0f172a}
+.btn-primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.how{margin-top:24px}
+.how h2{font-size:18px;margin-bottom:8px}
+.formula{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto;white-space:pre-wrap}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569;text-align:center}
+a{color:#2563eb}
+@media (max-width:520px){.card{padding:16px}h1{font-size:21px}.hero b{font-size:26px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>EMI Calculator</h1>
+  <p class="sub">Work out the fixed monthly installment on any loan, how much interest you pay in total, and how each payment splits between interest and principal. Amounts are in your own currency — the example uses rupees. Everything runs in this file — no sign-up, no upload, works offline.</p>
+
+  <label for="in-principal">Loan amount</label>
+  <input type="number" id="in-principal" min="0" step="any" value="100000">
+
+  <label for="in-rate">Annual interest rate (%)</label>
+  <input type="number" id="in-rate" min="0" step="any" value="12">
+  <p class="hint">Reducing-balance rate, as quoted by the lender.</p>
+
+  <label for="in-months">Loan tenure (months)</label>
+  <input type="number" id="in-months" min="0" step="1" value="12">
+
+  <div class="results">
+    <div class="hero">Monthly EMI<b id="out-emi">—</b></div>
+    <table>
+      <tr><td>Total interest payable</td><td id="out-interest">—</td></tr>
+      <tr><td>Total payment (principal + interest)</td><td id="out-total">—</td></tr>
+      <tr><td>Interest as % of principal</td><td id="out-intpct">—</td></tr>
+      <tr><td>First month: interest part</td><td id="out-firstint">—</td></tr>
+      <tr><td>First month: principal part</td><td id="out-firstprin">—</td></tr>
+    </table>
+    <div class="sched" id="out-sched"></div>
+  </div>
+
+  <button class="btn btn-primary" id="btn-example" type="button">Load worked example</button>
+  <button class="btn" id="btn-clear" type="button">Clear</button>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <p>EMI stands for Equated Monthly Installment: the same fixed amount every month until the loan is repaid. Early payments are mostly interest; the principal share grows as the balance falls. The EMI formula uses the monthly rate (annual rate ÷ 12) and compounds it over the tenure — that is why total interest is more than a simple "rate × years" guess.</p>
+    <div class="formula">Monthly rate r = Annual rate ÷ 12 ÷ 100
+EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1)
+Total payment = EMI × n
+Total interest = Total payment − P
+(If the rate is 0%, EMI is simply P ÷ n.)</div>
+    <p><strong>Worked example:</strong> Rs 100,000 at 12% a year for 12 months → EMI Rs 8,884.88, total payment Rs 106,618.55, total interest Rs 6,618.55 — Rs 6,619 to the nearest rupee. One rounding warning: round only the <em>displayed</em> figures. If you round the EMI to Rs 8,885 first and then multiply, you get Rs 6,620 of interest — the classic one-rupee error. This file keeps full precision until the final display.</p>
+  </section>
+
+  <footer>More free calculators at <a href="https://tooljethub.com">tooljethub.com</a></footer>
+</main>
+<script>
+/* Pure calculation — no DOM access, so it can be tested on its own. */
+function calcEMI(principal, annualRate, months) {
+  principal = Math.max(0, +principal || 0);
+  annualRate = Math.max(0, +annualRate || 0);
+  months = Math.max(0, Math.floor(+months || 0));
+  if (principal <= 0 || months <= 0) {
+    return { emi: null, total: null, interest: null, intPct: null, firstInt: null, firstPrin: null, schedule: [] };
+  }
+  var r = annualRate / 1200;
+  var emi = (r === 0) ? principal / months : principal * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+  var total = emi * months;
+  var interest = total - principal;
+  var schedule = [];
+  var bal = principal;
+  for (var m = 1; m <= months; m++) {
+    var intPart = bal * r;
+    var prinPart = emi - intPart;
+    if (m === months) { prinPart = bal; intPart = emi - prinPart; }
+    bal -= prinPart;
+    schedule.push({ month: m, emi: emi, interest: intPart, principal: prinPart, balance: Math.max(0, bal) });
+  }
+  return { emi: emi, total: total, interest: interest,
+    intPct: principal > 0 ? (interest / principal) * 100 : null,
+    firstInt: schedule.length ? schedule[0].interest : null,
+    firstPrin: schedule.length ? schedule[0].principal : null,
+    schedule: schedule };
+}
+function money(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  return 'Rs ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtPct(n) { return (n === null || !isFinite(n)) ? '—' : n.toFixed(2) + '%'; }
+
+function boot() {
+  function $(id) { return document.getElementById(id); }
+  function num(id) { var n = parseFloat($(id).value); return isFinite(n) ? n : 0; }
+  function render() {
+    var r = calcEMI(num('in-principal'), num('in-rate'), num('in-months'));
+    $('out-emi').textContent = money(r.emi);
+    $('out-interest').textContent = money(r.interest);
+    $('out-total').textContent = money(r.total);
+    $('out-intpct').textContent = fmtPct(r.intPct);
+    $('out-firstint').textContent = money(r.firstInt);
+    $('out-firstprin').textContent = money(r.firstPrin);
+    var sched = $('out-sched');
+    if (!r.schedule.length) { sched.innerHTML = ''; return; }
+    var rows = r.schedule.map(function (s) {
+      return '<tr><td>' + s.month + '</td><td>' + money(s.emi) + '</td><td>' + money(s.interest) +
+        '</td><td>' + money(s.principal) + '</td><td>' + money(s.balance) + '</td></tr>';
+    }).join('');
+    sched.innerHTML = '<table><tr><th>Month</th><th>EMI</th><th>Interest</th><th>Principal</th><th>Balance</th></tr>' + rows + '</table>';
+  }
+  ['in-principal', 'in-rate', 'in-months'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+  });
+  $('btn-example').addEventListener('click', function () {
+    $('in-principal').value = 100000; $('in-rate').value = 12; $('in-months').value = 12; render();
+  });
+  $('btn-clear').addEventListener('click', function () {
+    ['in-principal', 'in-rate', 'in-months'].forEach(function (id) { $(id).value = 0; });
+    render();
+  });
+  render();
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+}
+</script>
+</body>
+</html>
